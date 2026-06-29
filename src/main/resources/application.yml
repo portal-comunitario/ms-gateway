@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: ms-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: ms-auth
+          uri: http://localhost:8081
+          predicates:
+            - Path=/auth/**
+        - id: ms-tenant
+          uri: http://localhost:8082
+          predicates:
+            - Path=/tenants/**
+        - id: ms-community
+          uri: http://localhost:8084
+          predicates:
+            - Path=/posts/**, /events/**, /announcements/**
+        - id: ms-notifications
+          uri: http://localhost:8085
+          predicates:
+            - Path=/notifications/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "http://localhost:4200"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
