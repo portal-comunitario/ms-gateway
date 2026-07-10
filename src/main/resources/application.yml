@@ -4,29 +4,43 @@ spring:
   cloud:
     gateway:
       routes:
+        # Cada prefijo /api-xxx mapea a un microservicio. StripPrefix=1 quita el
+        # segmento /api-xxx antes de reenviar, de modo que el servicio recibe su
+        # ruta real (ej: /api-auth/auth/login -> /auth/login en ms-auth).
         - id: ms-auth
-          uri: http://localhost:8081
+          uri: http://${MS_BACKEND_HOST:localhost}:8081
           predicates:
-            - Path=/auth/**
-        - id: ms-tenant
-          uri: http://localhost:8082
-          predicates:
-            - Path=/tenants/**
+            - Path=/api-auth/**
+          filters:
+            - StripPrefix=1
         - id: ms-community
-          uri: http://localhost:8084
+          uri: http://${MS_BACKEND_HOST:localhost}:8084
           predicates:
-            - Path=/posts/**, /events/**, /announcements/**
+            - Path=/api-community/**
+          filters:
+            - StripPrefix=1
+        - id: ms-tenant
+          uri: http://${MS_BACKEND_HOST:localhost}:8082
+          predicates:
+            - Path=/api-tenant/**
+          filters:
+            - StripPrefix=1
         - id: ms-notifications
-          uri: http://localhost:8085
+          uri: http://${MS_BACKEND_HOST:localhost}:8085
           predicates:
-            - Path=/notifications/**
+            - Path=/api-notify/**
+          filters:
+            - StripPrefix=1
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: "http://localhost:4200"
+            # En producción el navegador llega por el mismo origen (CloudFront -> nginx),
+            # así que CORS es inocuo; se deja abierto por patrón para dev y pruebas directas.
+            # El auth va por header Authorization (no cookies), no se requieren credenciales.
+            allowed-origin-patterns: "*"
             allowed-methods: "*"
             allowed-headers: "*"
-            allow-credentials: true
+            allow-credentials: false
 
 server:
   port: 8080
